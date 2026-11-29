@@ -24,11 +24,11 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Download SheetJS locally for 100% Offline APK
+      - - name: Prepare www folder & Download SheetJS
         run: |
-          if [ ! -f www/xlsx.full.min.js ]; then
-            curl -L https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js -o www/xlsx.full.min.js
-          fi
+          mkdir -p www
+          cp index.html manifest.json sw.js www/
+          curl -L https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js -o www/xlsx.full.min.js
 
       - name: Install dependencies
         run: npm install
