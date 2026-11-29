@@ -24,7 +24,7 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - - name: Prepare www folder & Download SheetJS
+      - name: Prepare www folder & Download SheetJS
         run: |
           mkdir -p www
           cp index.html manifest.json sw.js www/
