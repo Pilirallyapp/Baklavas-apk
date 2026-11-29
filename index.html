@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#0f172a">
-  <title>Μπακλαβάς Ράλλυ v1.3</title>
+  <title>Μπακλαβάς Ράλλυ v1.4</title>
   <link rel="manifest" href="manifest.json">
   <script src="./xlsx.full.min.js"></script>
   <style>
@@ -517,7 +517,7 @@
       <div class="clock-box">
         <div class="clock-row">
           <div class="clock" id="liveClock">00:00:00</div>
-          <span class="ver-badge">v1.3</span>
+          <span class="ver-badge">v1.4</span>
         </div>
         <input type="text" id="stageName" class="stage-title" value="Ειδική Διαδρομή 1" aria-label="Όνομα Ειδικής">
       </div>
@@ -581,6 +581,10 @@
   <div class="modal-backdrop" id="editModal">
     <div class="modal">
       <h3 id="editTitle">Επεξεργασία</h3>
+      <div class="form-group">
+        <label>Αριθμός Αγωνιστικού (Νο)</label>
+        <select id="editCarNoSelect"></select>
+      </div>
       <div class="form-group">
         <label>Ώρα Εκκίνησης (ΩΩ:ΛΛ:ΔΔ)</label>
         <div class="inline-row">
@@ -800,11 +804,18 @@
         startY = e.clientY;
         lockedTime = Date.now();
 
+        const isRow = progressEl.classList.contains('row-progress');
+        const container = isRow ? document.getElementById('baklavaContainer') : null;
+        const targetWidth = container ? `${container.clientWidth}px` : '100%';
+        if (container) {
+          progressEl.style.left = `${container.scrollLeft}px`;
+        }
+
         progressEl.style.transition = 'none';
         progressEl.style.width = '0%';
         void progressEl.offsetWidth;
         progressEl.style.transition = `width ${durationMs}ms linear`;
-        progressEl.style.width = '100%';
+        progressEl.style.width = targetWidth;
 
         vibrate(20);
 
@@ -1032,6 +1043,18 @@
         .join(' · ');
 
       document.getElementById('editTitle').textContent = `Νο ${entry.no}${extraSummary ? ' — ' + extraSummary : ''}`;
+
+      const noSel = document.getElementById('editCarNoSelect');
+      const startedOthers = new Set(state.baklava.filter(b => b.no !== entry.no).map(b => b.no));
+      const choices = state.roster.filter(c => !startedOthers.has(c.no));
+      if (!choices.some(c => c.no === entry.no)) {
+        choices.unshift({ no: entry.no, extra: entry.extra || {} });
+      }
+      noSel.innerHTML = choices.map(c => {
+        const info = state.extraCols.map(col => (c.extra && c.extra[col]) || '').filter(Boolean).slice(0, 2).join(' · ');
+        return `<option value="${escapeHtml(c.no)}">Νο ${escapeHtml(c.no)}${info ? ' — ' + escapeHtml(info) : ''}</option>`;
+      }).join('');
+      noSel.value = entry.no;
       document.getElementById('editStartInput').value = formatStart(entry.startMs);
       document.getElementById('editArrInput').value = entry.arrivalMs != null ? formatArrival(entry.arrivalMs) : '';
       document.getElementById('editCommentInput').value = entry.comment || '';
@@ -1080,6 +1103,17 @@
           alert('Μη έγκυρη ώρα άφιξης. Χρησιμοποιήστε μορφή ΩΩ:ΛΛ:ΔΔ.χχχ (π.χ. 10:17:39.420)');
           return;
         }
+      }
+
+      const newNo = document.getElementById('editCarNoSelect').value;
+      if (newNo && newNo !== entry.no) {
+        if (state.baklava.some(b => b.no === newNo)) {
+          alert(`Το Νο ${newNo} υπάρχει ήδη στον μπακλαβά.`);
+          return;
+        }
+        const newCar = state.roster.find(c => c.no === newNo);
+        entry.no = newNo;
+        entry.extra = newCar ? { ...(newCar.extra || {}) } : {};
       }
 
       entry.startMs = newStart;
