@@ -1,0 +1,12 @@
+{
+  "name": "baklavas-rally",
+  "version": "1.3.0",
+  "description": "Ηλεκτρονικός Μπακλαβάς Ράλλυ (Offline)",
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/filesystem": "^6.0.1",
+    "@capacitor/share": "^6.0.2"
+  }
+}
